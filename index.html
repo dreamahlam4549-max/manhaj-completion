@@ -6,7 +6,7 @@
 <title>كشف إقرار إنهاء المنهج | أ. أحلام راشد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
@@ -102,6 +102,11 @@
   .pad-box{border:1.5px dashed var(--border);border-radius:12px;background:#fafcfb;position:relative}
   #pad{width:100%;height:200px;display:block;touch-action:none;cursor:crosshair}
   .pad-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b5c1be;pointer-events:none}
+  .sig-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .sig-tab{border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:8px;font-family:inherit;font-weight:700;cursor:pointer;color:var(--text)}
+  .sig-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .typed-preview{margin-top:10px;height:110px;border:1.5px dashed var(--border);border-radius:12px;background:#fafcfb;display:flex;align-items:center;justify-content:center;font-family:'Aref Ruqaa',serif;font-size:38px;color:#0b2e6b;overflow:hidden;white-space:nowrap}
+  .typed-preview.empty{font-family:'Tajawal',sans-serif;font-size:1rem;color:#b5c1be}
   .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:#1f2a28;color:#fff;padding:11px 20px;border-radius:30px;transition:transform .3s;z-index:99}
@@ -232,7 +237,7 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <div class="hint">✍️ كل طالبة تكتب اسمها ثم تضغط «اضغطي للتوقيع». البيانات تُحفظ تلقائياً على هذا الجهاز.</div>
+    <div class="hint">✍️ كل طالبة تكتب اسمها ثم تضغط «اضغطي للتوقيع»، ثم ترسم توقيعها أو تكتبه. البيانات تُحفظ تلقائياً على هذا الجهاز.</div>
   </section>
 
   <section class="panel">
@@ -259,9 +264,17 @@
     <h3>توقيع الطالبة</h3>
     <div class="who" id="sigWho"></div>
     <div class="ack-mini" id="sigAck"></div>
-    <div class="pad-box">
+    <div class="sig-tabs">
+      <button type="button" class="sig-tab active" data-mode="draw">✍️ رسم التوقيع</button>
+      <button type="button" class="sig-tab" data-mode="type">⌨️ كتابة التوقيع</button>
+    </div>
+    <div class="pad-box" id="drawBox">
       <canvas id="pad"></canvas>
       <div class="pad-ph" id="padPh">وقّعي هنا بإصبعك أو بالفأرة</div>
+    </div>
+    <div id="typeBox" style="display:none">
+      <input type="text" id="typedSig" placeholder="اكتبي توقيعك هنا" autocomplete="off">
+      <div class="typed-preview empty" id="typedPreview">معاينة التوقيع</div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="padDelete" style="margin-left:auto">🗑️ حذف التوقيع</button>
@@ -415,7 +428,7 @@ function openPad(i){
   $("sigAck").innerHTML = ackHTML(st.name);
   $("padDelete").style.display = st.sig ? "inline-flex" : "none";
   $("sigModal").classList.add("open");
-  requestAnimationFrame(()=>{ sizePad(); clearPad(); });
+  $("typedSig").value = ""; updateTyped(); setMode("draw");
 }
 function clearPad(){ ctx.clearRect(0,0,pad.width,pad.height); hasInk=false; $("padPh").style.display="flex"; }
 function pos(e){ const r=pad.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
@@ -429,14 +442,47 @@ pad.addEventListener("pointermove",e=>{
   ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p;
 });
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>pad.addEventListener(ev,()=>drawing=false));
-$("padClear").onclick=clearPad;
+let sigMode="draw";
+function setMode(m){
+  sigMode=m;
+  document.querySelectorAll(".sig-tab").forEach(t=>t.classList.toggle("active",t.dataset.mode===m));
+  $("drawBox").style.display = m==="draw" ? "block" : "none";
+  $("typeBox").style.display = m==="type" ? "block" : "none";
+  if(m==="draw") requestAnimationFrame(()=>{ sizePad(); clearPad(); });
+  else $("typedSig").focus();
+}
+document.querySelectorAll(".sig-tab").forEach(t=>t.onclick=()=>setMode(t.dataset.mode));
+function updateTyped(){
+  const v=$("typedSig").value.trim(), pv=$("typedPreview");
+  pv.textContent = v || "معاينة التوقيع"; pv.classList.toggle("empty",!v);
+}
+$("typedSig").addEventListener("input",updateTyped);
+async function typedToImage(text){
+  try{ await document.fonts.load("700 40px 'Aref Ruqaa'"); }catch(e){}
+  const c=document.createElement("canvas"); c.width=600; c.height=200;
+  const x=c.getContext("2d");
+  let size=90; x.direction="rtl"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#0b2e6b";
+  do{ x.font=`700 ${size}px 'Aref Ruqaa', 'Amiri', serif`; size-=4; } while(x.measureText(text).width>560 && size>24);
+  x.fillText(text,300,105);
+  const out=document.createElement("canvas"); out.width=300; out.height=100;
+  out.getContext("2d").drawImage(c,0,0,300,100);
+  return out.toDataURL("image/png");
+}
+$("padClear").onclick=()=>{ if(sigMode==="draw") clearPad(); else { $("typedSig").value=""; updateTyped(); } };
 $("padDelete").onclick=()=>{
   if(!confirm("حذف توقيع هذه الطالبة؟")) return;
   state.students[cur].sig=""; save(); renderRows();
   $("sigModal").classList.remove("open"); toast("تم حذف التوقيع");
 };
 $("padCancel").onclick=()=>$("sigModal").classList.remove("open");
-$("padSave").onclick=()=>{
+$("padSave").onclick=async()=>{
+  if(sigMode==="type"){
+    const t=$("typedSig").value.trim();
+    if(!t){ toast("فضلاً اكتبي توقيعك",true); return; }
+    state.students[cur].sig = await typedToImage(t);
+    save(); renderRows(); $("sigModal").classList.remove("open");
+    toast("تم حفظ التوقيع ✔"); return;
+  }
   if(!hasInk){ toast("فضلاً وقّعي أولاً",true); return; }
   // تصغير الصورة لتوفير المساحة
   const out=document.createElement("canvas"); out.width=300; out.height=100;
