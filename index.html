@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كشف إقرار إنهاء المنهج | أ. أحلام راشد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --primary:#0f6b5c; --primary-dark:#0a4d42; --accent:#c9a24b;
+    --bg:#f3f6f5; --card:#fff; --text:#1f2a28; --muted:#6b7a77;
+    --border:#d9e2df; --danger:#c0392b; --ok:#1e8e5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+
+  header.top{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;text-align:center;padding:26px 16px 40px}
+  header.top h1{font-size:1.6rem;font-weight:800}
+  header.top p{opacity:.9;font-size:.95rem}
+
+  .wrap{max-width:1000px;margin:-24px auto 40px;padding:0 14px}
+  .panel{background:var(--card);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.07);padding:20px;margin-bottom:18px}
+  .panel h2{font-size:1.1rem;color:var(--primary);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--bg)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .field label{display:block;font-weight:700;margin-bottom:6px;font-size:.92rem}
+  .req{color:var(--danger)}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;
+    font-family:inherit;font-size:1rem;background:#fff;color:var(--text)
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,107,92,.15)}
+  .has-error{border-color:var(--danger)!important}
+
+  .grade-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .grade-options input{display:none}
+  .grade-options label{border:1.5px solid var(--border);border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-weight:700;margin:0}
+  .grade-options input:checked + label{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;border:1.5px solid transparent;border-radius:10px}
+  .chip{border:1.5px solid var(--border);background:#fff;padding:6px 12px;border-radius:30px;cursor:pointer;font-family:inherit;font-size:.88rem;color:var(--text)}
+  .chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .chip.active::before{content:"✓ "}
+  .hint{font-size:.82rem;color:var(--muted);margin-top:5px}
+
+  .btn{border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn-sm{padding:6px 11px;font-size:.85rem}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-gold{background:var(--accent);color:#fff}
+  .btn-light{background:var(--bg);color:var(--text)}
+  .btn-danger{background:#fbeaea;color:var(--danger)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .toolbar .group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  .progress{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem}
+  .bar{flex:1;min-width:120px;height:10px;background:var(--bg);border-radius:10px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+  /* جدول الطالبات */
+  .table-wrap{overflow-x:auto}
+  table.students{width:100%;border-collapse:collapse}
+  table.students th{background:var(--primary);color:#fff;padding:9px;font-size:.92rem;position:sticky;top:0}
+  table.students td{border-bottom:1px solid var(--border);padding:6px;vertical-align:middle}
+  table.students tr:nth-child(even) td{background:#f8fbfa}
+  table.students td.num{text-align:center;font-weight:700;color:var(--muted);width:46px}
+  table.students td input{padding:8px 10px}
+  .sig-cell{width:190px;text-align:center}
+  .sig-btn{width:100%;height:46px;border:1.5px dashed var(--border);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;color:var(--muted);font-size:.88rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sig-btn img{max-height:42px;max-width:100%}
+  .sig-btn.signed{border-style:solid;border-color:var(--ok);background:#f2fbf6}
+  .del-cell{width:40px;text-align:center}
+  .del{background:none;border:none;color:#c9a0a0;cursor:pointer;font-size:1.1rem}
+  .del:hover{color:var(--danger)}
+  @media (max-width:600px){
+    .panel{padding:14px}
+    table.students td{padding:4px 3px}
+    table.students td.num{width:26px;font-size:.85rem}
+    table.students td input{padding:7px 8px;font-size:.92rem}
+    .sig-cell{width:92px}
+    .sig-btn{height:42px;font-size:.75rem}
+    .del-cell{width:28px}
+    .del{font-size:1.2rem;color:#d08a8a}
+  }
+
+  .ack{background:#f6faf9;border-right:4px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:1.02rem;line-height:2.1}
+  .ack b{color:var(--primary-dark)}
+  .ack .missing{color:#b0b9b7;font-weight:400}
+  .ack ul{margin:6px 22px 6px 0}
+  .ack-mini{background:#f6faf9;border-radius:10px;padding:10px 12px;font-size:.92rem;line-height:1.9;margin-bottom:10px;max-height:180px;overflow:auto}
+  .ack-mini b{color:var(--primary-dark)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* النوافذ */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:520px}
+  .modal-box h3{color:var(--primary);margin-bottom:4px}
+  .modal-box .who{color:var(--muted);margin-bottom:10px;font-size:.95rem}
+  .pad-box{border:1.5px dashed var(--border);border-radius:12px;background:#fafcfb;position:relative}
+  #pad{width:100%;height:200px;display:block;touch-action:none;cursor:crosshair}
+  .pad-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b5c1be;pointer-events:none}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:#1f2a28;color:#fff;padding:11px 20px;border-radius:30px;transition:transform .3s;z-index:99}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.err{background:var(--danger)}
+  footer.credit{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 30px}
+
+  /* ===== الكشف المطبوع ===== */
+  #printArea{position:fixed;top:0;left:-10000px}
+  #sheet{width:210mm;background:#fff;padding:10mm 12mm;font-family:'Tajawal',sans-serif;color:#1f2a28}
+  .s-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;line-height:1.8;border-bottom:2px solid var(--primary);padding-bottom:3mm}
+  .s-head .l{text-align:left}
+  .s-head > div{flex:1}
+  .s-logo{flex:0 0 auto!important;text-align:center}
+  .s-logo img{height:24mm;max-width:45mm;object-fit:contain}
+  .s-title{text-align:center;margin:4mm 0 2mm}
+  .s-title h2{font-family:'Amiri',serif;font-size:26px;color:var(--primary)}
+  .s-info{display:flex;flex-wrap:wrap;justify-content:center;gap:4mm 10mm;font-size:13px;margin-bottom:2mm}
+  .s-info b{color:var(--primary-dark)}
+  .s-text{font-size:13px;text-align:center;margin-bottom:3mm;line-height:1.9}
+  table.s-table{width:100%;border-collapse:collapse;font-size:13px}
+  table.s-table th,table.s-table td{border:1px solid #8faaa3;padding:0 6px;height:11mm;text-align:center}
+  table.s-table th{background:var(--primary);color:#fff;height:8mm}
+  table.s-table tr{page-break-inside:avoid;break-inside:avoid}
+  table.s-table td.n{width:12mm}
+  table.s-table td.nm{text-align:right;padding-right:8px}
+  table.s-table td.sg{width:50mm}
+  table.s-table td.sg img{max-height:10mm;max-width:46mm;display:block;margin:auto}
+  table.s-table thead{display:table-header-group}
+  .s-sigs{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:8mm;text-align:center;font-size:14px;page-break-inside:avoid;break-inside:avoid}
+  .s-sigs .role{font-weight:800;color:var(--primary)}
+  .s-sigs .line{margin-top:12mm;border-top:1.5px solid #555;padding-top:2px;font-size:12px;color:#666}
+  table.s-table.subj{margin:2mm 0 3mm}
+  table.s-table.subj td{height:8mm}
+  .ind-page{height:277mm;display:flex;flex-direction:column;page-break-after:always;break-after:page}
+  .ind-page:last-child{page-break-after:auto;break-after:auto}
+  .ind-body{flex:1;font-size:17px;line-height:2.3}
+  .ind-body p{margin-bottom:6px}
+  .ind-body b{color:var(--primary-dark)}
+  .ind-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;text-align:center;font-size:14px;margin-bottom:4mm}
+  .ind-sigs .role{font-weight:800;color:var(--primary)}
+  .ind-sigs .area{height:16mm;border-bottom:1.5px solid #555;display:flex;align-items:flex-end;justify-content:center}
+  .ind-sigs .area img{max-height:15mm;max-width:100%}
+  .ind-sigs .lbl{font-size:12px;color:#666}
+  .s-foot{margin-top:5mm;font-size:11px;color:#666;display:flex;justify-content:space-between}
+
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    header.top,.wrap,footer.credit,.toast,.modal{display:none!important}
+    #printArea{position:static}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>📘 كشف إقرار إنهاء المنهج</h1>
+  <img id="topLogo" alt="شعار وزارة التعليم" style="height:70px;background:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px">
+  <p>متوسطة خيبر الجنوب</p>
+  <p>المعلمة: أ. أحلام راشد &nbsp;|&nbsp; المديرة: أ. زهراء مفلح</p>
+</header>
+
+<main class="wrap">
+
+  <!-- بيانات الكشف -->
+  <section class="panel">
+    <h2>بيانات الكشف</h2>
+    <div class="grid">
+      <div class="field">
+        <label>الصف <span class="req">*</span></label>
+        <div class="grade-options" id="gradeBox">
+          <input type="radio" name="grade" id="g1" value="الأول المتوسط"><label for="g1">أول متوسط</label>
+          <input type="radio" name="grade" id="g2" value="الثاني المتوسط"><label for="g2">ثاني متوسط</label>
+          <input type="radio" name="grade" id="g3" value="الثالث المتوسط"><label for="g3">ثالث متوسط</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="section">الفصل (الشعبة)</label>
+        <select id="section">
+          <option value="">— اختياري —</option>
+          <option value="١">١</option><option value="٢">٢</option><option value="٣">٣</option><option value="٤">٤</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="term">الفصل الدراسي</label>
+        <select id="term">
+          <option value="الأول">الفصل الدراسي الأول</option>
+          <option value="الثاني">الفصل الدراسي الثاني</option>
+          <option value="الثالث">الفصل الدراسي الثالث</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>المواد <span class="req">*</span></label>
+      <div class="chips" id="subjectChips"></div>
+      <div class="hint">اضغطي على المادة لاختيارها (يمكن اختيار أكثر من مادة)</div>
+    </div>
+  </section>
+
+  <!-- نص الإقرار -->
+  <section class="panel" id="ackPanel">
+    <h2>نص الإقرار</h2>
+    <div id="ackText" class="ack"></div>
+    <div class="hint">📖 اقرئي الإقرار، ثم اكتبي اسمك في الجدول ووقّعي.</div>
+  </section>
+
+  <!-- الطالبات -->
+  <section class="panel">
+    <h2>الطالبات</h2>
+    <div class="toolbar">
+      <div class="group">
+        <label for="count" style="font-weight:700">عدد الطالبات:</label>
+        <input type="number" id="count" min="1" max="100" value="50" style="width:90px">
+        <button class="btn btn-light btn-sm" id="applyCount">تطبيق</button>
+        <button class="btn btn-light btn-sm" id="pasteBtn">📋 لصق قائمة أسماء</button>
+      </div>
+      <div class="progress" style="flex:1;min-width:220px">
+        <span id="progressText">وقّعت 0 من 50</span>
+        <div class="bar"><span id="progressBar"></span></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="students">
+        <thead><tr><th>م</th><th>اسم الطالبة</th><th>التوقيع</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="hint">✍️ كل طالبة تكتب اسمها ثم تضغط «اضغطي للتوقيع». البيانات تُحفظ تلقائياً على هذا الجهاز.</div>
+  </section>
+
+  <section class="panel">
+    <div class="actions">
+      <div class="field" style="grid-column:1/-1;margin:0">
+        <label for="printScope">ما يُطبع في الكشف</label>
+        <select id="printScope">
+          <option value="all">الكشف كامل (كل الأسطر حتى الفارغة)</option>
+          <option value="named">الطالبات المكتوبة أسماؤهن فقط</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="printBtn">🖨️ طباعة الكشف</button>
+      <button class="btn btn-gold" id="pdfBtn">📄 حفظ PDF</button>
+      <button class="btn btn-danger" id="resetBtn" style="grid-column:1/-1">🗑️ مسح الكشف والبدء من جديد</button>
+    </div>
+  </section>
+</main>
+
+<footer class="credit">© تصميم وإعداد المعلمة أحلام راشد</footer>
+
+<!-- نافذة التوقيع -->
+<div class="modal" id="sigModal">
+  <div class="modal-box">
+    <h3>توقيع الطالبة</h3>
+    <div class="who" id="sigWho"></div>
+    <div class="ack-mini" id="sigAck"></div>
+    <div class="pad-box">
+      <canvas id="pad"></canvas>
+      <div class="pad-ph" id="padPh">وقّعي هنا بإصبعك أو بالفأرة</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="padDelete" style="margin-left:auto">🗑️ حذف التوقيع</button>
+      <button class="btn btn-light" id="padClear">مسح</button>
+      <button class="btn btn-light" id="padCancel">إلغاء</button>
+      <button class="btn btn-primary" id="padSave">حفظ التوقيع ✔</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة لصق الأسماء -->
+<div class="modal" id="pasteModal">
+  <div class="modal-box">
+    <h3>لصق قائمة الأسماء</h3>
+    <div class="who">الصقي الأسماء (كل اسم في سطر)، مثلاً من نظام نور أو من Excel</div>
+    <textarea id="pasteText" rows="10" placeholder="نورة محمد ...&#10;سارة أحمد ...&#10;..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-light" id="pasteCancel">إلغاء</button>
+      <button class="btn btn-primary" id="pasteApply">إضافة الأسماء</button>
+    </div>
+  </div>
+</div>
+
+<!-- منطقة الطباعة -->
+<div id="printArea"><div id="sheet"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ الإعدادات (عدّليها بسهولة) ============ */
+const CONFIG = {
+  teacherName:   "أ. أحلام راشد",
+  principalName: "أ. زهراء مفلح",
+  schoolName:    "متوسطة خيبر الجنوب",
+  logoFile:      "logo.png",  // احتياطي فقط — الشعار مضمّن داخل الملف
+  logoData:      "data:image/png;base64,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",
+  academicYear:  "1448هـ",
+  defaultCount:  50,
+  subjects: [
+    "القرآن الكريم","الدراسات الإسلامية","لغتي الخالدة","الرياضيات","العلوم",
+    "اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية","التفكير الناقد",
+    "التربية الفنية","التربية البدنية","المهارات الحياتية والأسرية"
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const STORE = "manhaj_sheet_v2";
+let state = { grade:"", section:"", term:"الأول", subjects:[], students:[] };
+
+/* ============ حفظ واسترجاع ============ */
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE)); if(s && Array.isArray(s.students)) state = s; }catch(e){}
+  if(!state.students.length) state.students = Array.from({length:CONFIG.defaultCount},()=>({name:"",sig:""}));
+}
+
+/* ============ المواد ============ */
+function renderChips(){
+  const box = $("subjectChips"); box.innerHTML = "";
+  CONFIG.subjects.forEach(s=>{
+    const b = document.createElement("button");
+    b.type="button"; b.className="chip"+(state.subjects.includes(s)?" active":""); b.textContent=s;
+    b.onclick=()=>{
+      state.subjects = state.subjects.includes(s) ? state.subjects.filter(x=>x!==s) : [...state.subjects,s];
+      b.classList.toggle("active"); box.classList.remove("has-error"); save(); renderAck();
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ============ الجدول ============ */
+function renderRows(){
+  const tb = $("rows"); tb.innerHTML = "";
+  state.students.forEach((st,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="num">${i+1}</td>
+      <td><input type="text" placeholder="اسم الطالبة" value="${esc(st.name)}" data-i="${i}"></td>
+      <td class="sig-cell"><button type="button" class="sig-btn ${st.sig?'signed':''}" data-i="${i}">
+        ${st.sig?`<img src="${st.sig}" alt="توقيع">`:'اضغطي للتوقيع'}</button></td>
+      <td class="del-cell"><button type="button" class="del" title="حذف السطر" data-i="${i}">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{
+    state.students[+e.target.dataset.i].name = e.target.value; e.target.classList.remove("has-error"); save();
+  }));
+  tb.querySelectorAll(".sig-btn").forEach(b=>b.onclick=()=>openPad(+b.dataset.i));
+  tb.querySelectorAll(".del").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i, st=state.students[i];
+    if((st.name||st.sig) && !confirm(`حذف السطر ${i+1}؟`)) return;
+    state.students.splice(i,1); $("count").value=state.students.length; save(); renderRows();
+  });
+  updateProgress();
+}
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+function updateProgress(){
+  const total = state.students.length, done = state.students.filter(s=>s.name.trim() && s.sig).length;
+  $("progressText").textContent = `وقّعت ${done} من ${total}`;
+  $("progressBar").style.width = total ? (done/total*100)+"%" : "0";
+}
+
+$("applyCount").onclick=()=>{
+  let n = Math.max(1, Math.min(100, parseInt($("count").value)||CONFIG.defaultCount));
+  $("count").value = n;
+  if(n < state.students.length){
+    const lost = state.students.slice(n).some(s=>s.name||s.sig);
+    if(lost && !confirm("سيتم حذف أسطر فيها بيانات، متابعة؟")) return;
+    state.students = state.students.slice(0,n);
+  } else while(state.students.length<n) state.students.push({name:"",sig:""});
+  save(); renderRows(); toast(`عدد الطالبات: ${n}`);
+};
+
+/* ============ لصق الأسماء ============ */
+$("pasteBtn").onclick=()=>{ $("pasteText").value=""; $("pasteModal").classList.add("open"); $("pasteText").focus(); };
+$("pasteCancel").onclick=()=>$("pasteModal").classList.remove("open");
+$("pasteApply").onclick=()=>{
+  const names = $("pasteText").value.split(/\r?\n/).map(s=>s.replace(/^\s*\d+[\.\-\)]?\s*/,"").trim()).filter(Boolean);
+  if(!names.length){ toast("لا توجد أسماء",true); return; }
+  let i = 0;
+  names.forEach(nm=>{
+    while(i<state.students.length && state.students[i].name.trim()) i++;
+    if(i>=state.students.length) state.students.push({name:"",sig:""});
+    state.students[i].name = nm; i++;
+  });
+  $("count").value = state.students.length;
+  save(); renderRows(); $("pasteModal").classList.remove("open");
+  toast(`تمت إضافة ${names.length} اسم`);
+};
+
+/* ============ لوحة التوقيع ============ */
+const pad=$("pad"), ctx=pad.getContext("2d");
+let cur=-1, drawing=false, last=null, hasInk=false;
+function sizePad(){
+  const r=Math.max(window.devicePixelRatio||1,1), rect=pad.getBoundingClientRect();
+  pad.width=rect.width*r; pad.height=rect.height*r;
+  ctx.setTransform(r,0,0,r,0,0);
+  ctx.lineWidth=2.6; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=ctx.fillStyle="#0b2e6b";
+}
+function openPad(i){
+  const st = state.students[i];
+  if(!st.name.trim() && !st.sig){
+    const inp = document.querySelector(`#rows input[data-i="${i}"]`);
+    inp.classList.add("has-error"); inp.focus(); toast("اكتبي الاسم أولاً ثم وقّعي",true); return;
+  }
+  if(!st.sig && (!state.grade || !state.subjects.length)){
+    toast("اختاري الصف والمادة أولاً",true);
+    $("gradeBox").scrollIntoView({behavior:"smooth",block:"center"}); return;
+  }
+  cur=i; $("sigWho").textContent=`${i+1}. ${st.name}`;
+  $("sigAck").innerHTML = ackHTML(st.name);
+  $("padDelete").style.display = st.sig ? "inline-flex" : "none";
+  $("sigModal").classList.add("open");
+  requestAnimationFrame(()=>{ sizePad(); clearPad(); });
+}
+function clearPad(){ ctx.clearRect(0,0,pad.width,pad.height); hasInk=false; $("padPh").style.display="flex"; }
+function pos(e){ const r=pad.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+pad.addEventListener("pointerdown",e=>{
+  drawing=true; last=pos(e); pad.setPointerCapture(e.pointerId);
+  ctx.beginPath(); ctx.arc(last.x,last.y,1.2,0,Math.PI*2); ctx.fill();
+  hasInk=true; $("padPh").style.display="none";
+});
+pad.addEventListener("pointermove",e=>{
+  if(!drawing) return; const p=pos(e);
+  ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p;
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>pad.addEventListener(ev,()=>drawing=false));
+$("padClear").onclick=clearPad;
+$("padDelete").onclick=()=>{
+  if(!confirm("حذف توقيع هذه الطالبة؟")) return;
+  state.students[cur].sig=""; save(); renderRows();
+  $("sigModal").classList.remove("open"); toast("تم حذف التوقيع");
+};
+$("padCancel").onclick=()=>$("sigModal").classList.remove("open");
+$("padSave").onclick=()=>{
+  if(!hasInk){ toast("فضلاً وقّعي أولاً",true); return; }
+  // تصغير الصورة لتوفير المساحة
+  const out=document.createElement("canvas"); out.width=300; out.height=100;
+  out.getContext("2d").drawImage(pad,0,0,300,100);
+  state.students[cur].sig = out.toDataURL("image/png");
+  save(); renderRows(); $("sigModal").classList.remove("open");
+  toast("تم حفظ التوقيع ✔");
+};
+
+/* ============ نص الإقرار على الشاشة ============ */
+function ackHTML(name){
+  const m = t=>`<span class="missing">${t}</span>`;
+  const g = state.grade ? `<b>${state.grade}</b>` : m("(اختاري الصف)");
+  const sec = state.section ? ` فصل <b>${state.section}</b>` : "";
+  const subs = CONFIG.subjects.filter(x=>state.subjects.includes(x));
+  const subTxt = subs.length ? subs.map(x=>`<b>${x}</b>`).join("، ") : m("(اختاري المادة)");
+  const who = name ? `أقرّ أنا الطالبة / <b>${esc(name)}</b>` : "أقرّ أنا الطالبة الموقّعة أدناه";
+  return `${who} بالصف ${g}${sec}
+    بأنه قد تمّ الانتهاء من شرح وتدريس جميع دروس المنهج المقرر لمادة ${subTxt}
+    في الفصل الدراسي <b>${state.term}</b>، وأنني استفدت من شرح الدروس ولا يوجد لديّ أي استفسار حولها.
+    وعلى ذلك جرى التوقيع، والله ولي التوفيق.`;
+}
+function renderAck(){ $("ackText").innerHTML = ackHTML(""); }
+
+/* ============ بيانات الكشف ============ */
+document.querySelectorAll('input[name="grade"]').forEach(r=>{
+  r.addEventListener("change",()=>{ state.grade=r.value; $("gradeBox").classList.remove("has-error"); save(); renderAck(); });
+});
+$("section").addEventListener("change",e=>{ state.section=e.target.value; save(); renderAck(); });
+$("term").addEventListener("change",e=>{ state.term=e.target.value; save(); renderAck(); });
+
+function restoreForm(){
+  document.querySelectorAll('input[name="grade"]').forEach(r=>r.checked = r.value===state.grade);
+  $("section").value=state.section||""; $("term").value=state.term||"الأول";
+  $("count").value=state.students.length;
+}
+
+/* ============ بناء الكشف للطباعة ============ */
+function dates(){
+  const d=new Date(); let h="";
+  try{ h=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"long",year:"numeric"}).format(d); }catch(e){}
+  const g=new Intl.DateTimeFormat("ar-EG-u-nu-arab",{day:"numeric",month:"long",year:"numeric"}).format(d)+"م";
+  return {h,g};
+}
+/* ============ الشعار ============ */
+let logoSrc = "";
+(function initLogo(){
+  try{ const saved = localStorage.getItem(STORE+"_logo"); if(saved){ logoSrc = saved; return; } }catch(e){}
+  if(CONFIG.logoData){ logoSrc = CONFIG.logoData; return; }
+  const img = new Image();
+  img.onload = ()=>{ // تحويل الشعار المرفوع على GitHub إلى بيانات ليظهر في PDF
+    try{ const c=document.createElement("canvas"); c.width=img.naturalWidth; c.height=img.naturalHeight;
+      c.getContext("2d").drawImage(img,0,0); logoSrc=c.toDataURL("image/png"); }catch(e){ logoSrc=CONFIG.logoFile; }
+  };
+  img.src = CONFIG.logoFile;
+})();
+function subjTable(){
+  const list = CONFIG.subjects.filter(s=>state.subjects.includes(s));
+  return `<table class="s-table subj"><thead><tr><th>م</th><th>المادة</th><th>حالة المنهج</th></tr></thead><tbody>${
+    list.map((s,i)=>`<tr><td class="n">${i+1}</td><td>${s}</td><td>✔ تم إنهاء المنهج</td></tr>`).join("")}</tbody></table>`;
+}
+function headHTML(h,g){
+  return `<div class="s-head">
+      <div>المملكة العربية السعودية<br>وزارة التعليم<br>${esc(CONFIG.schoolName)}</div>
+      ${logoSrc?`<div class="s-logo"><img src="${logoSrc}"></div>`:""}
+      <div class="l">التاريخ: ${h}<br>الموافق: ${g}<br>العام الدراسي: ${CONFIG.academicYear}</div>
+    </div>`;
+}
+/* إقرار فردي لكل طالبة (صفحة لكل طالبة) */
+function buildIndividual(){
+  const {h,g}=dates();
+  const list = state.students.filter(s=>s.name.trim());
+  $("sheet").innerHTML = list.map((s,i)=>`
+   <div class="ind-page">
+    ${headHTML(h,g)}
+    <div class="s-title" style="margin:10mm 0 8mm"><h2 style="font-size:32px">إقرار إنهاء المنهج</h2></div>
+    <div class="ind-body">
+      <p>أقرّ أنا الطالبة / <b>${esc(s.name)}</b> بالصف <b>${state.grade}</b>${state.section?` فصل <b>${state.section}</b>`:""}</p>
+      <p>بأنه قد تمّ الانتهاء من شرح وتدريس جميع دروس المنهج المقرر للمواد الموضحة أدناه
+      في الفصل الدراسي <b>${state.term}</b>، وأنني استفدت من شرح الدروس ولا يوجد لديّ أي استفسار حولها.</p>
+      ${subjTable()}
+      <p>وعلى ذلك جرى التوقيع، والله ولي التوفيق.</p>
+    </div>
+    <div class="ind-sigs">
+      <div><div class="role">الطالبة</div><div>${esc(s.name)}</div><div class="area">${s.sig?`<img src="${s.sig}">`:""}</div><div class="lbl">التوقيع</div></div>
+      <div><div class="role">معلمة المادة</div><div>${CONFIG.teacherName}</div><div class="area"></div><div class="lbl">التوقيع</div></div>
+      <div><div class="role">مديرة المدرسة</div><div>${CONFIG.principalName}</div><div class="area"></div><div class="lbl">التوقيع والختم</div></div>
+    </div>
+    <div class="s-foot"><span>إعداد: ${CONFIG.teacherName}</span><span>${i+1} / ${list.length}</span></div>
+   </div>`).join("");
+}
+
+function buildSheet(){
+  const {h,g}=dates();
+  const list = $("printScope").value==="all" ? state.students : state.students.filter(s=>s.name.trim());
+  const subj = CONFIG.subjects.filter(s=>state.subjects.includes(s)).join(" – ");
+  const rows = list.map((s,i)=>`<tr><td class="n">${i+1}</td><td class="nm">${esc(s.name)}</td>
+    <td class="sg">${s.sig?`<img src="${s.sig}">`:""}</td></tr>`).join("");
+  $("sheet").innerHTML = `
+    ${headHTML(h,g)}
+    <div class="s-title"><h2>كشف إقرار إنهاء المنهج</h2></div>
+    <div class="s-info">
+      <span>الصف: <b>${state.grade}</b>${state.section?` / فصل <b>${state.section}</b>`:""}</span>
+      <span>الفصل الدراسي: <b>${state.term}</b></span>
+      <span>عدد الطالبات: <b>${list.length}</b></span>
+    </div>
+    <div class="s-text">
+      نقرّ نحن الطالبات الموقّعات أدناه بالصف <b>${state.grade}</b>${state.section?` فصل <b>${state.section}</b>`:""}
+      بأنه قد تمّ الانتهاء من شرح وتدريس جميع دروس المنهج المقرر للمواد الموضحة أدناه
+      في الفصل الدراسي <b>${state.term}</b>، وأننا استفدنا من شرح الدروس ولا يوجد لدينا أي استفسار حولها.
+    </div>
+    ${subjTable()}
+    <div class="s-text">وعلى ذلك جرى التوقيع، والله ولي التوفيق.</div>
+    <table class="s-table">
+      <thead><tr><th>م</th><th>اسم الطالبة</th><th>التوقيع</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="s-sigs">
+      <div><div class="role">معلمة المادة</div><div>${CONFIG.teacherName}</div><div class="line">التوقيع</div></div>
+      <div><div class="role">مديرة المدرسة</div><div>${CONFIG.principalName}</div><div class="line">التوقيع والختم</div></div>
+    </div>
+    <div class="s-foot"><span>إعداد: ${CONFIG.teacherName}</span><span>${h}</span></div>`;
+}
+
+function validate(){
+  if(!state.grade){ $("gradeBox").classList.add("has-error"); $("gradeBox").scrollIntoView({behavior:"smooth",block:"center"}); toast("فضلاً اختاري الصف",true); return false; }
+  if(!state.subjects.length){ $("subjectChips").classList.add("has-error"); $("subjectChips").scrollIntoView({behavior:"smooth",block:"center"}); toast("فضلاً اختاري مادة واحدة على الأقل",true); return false; }
+  if($("printScope").value==="all") return true;
+  if(!state.students.some(s=>s.name.trim())){ toast("لا توجد أسماء في الكشف",true); return false; }
+  const unsigned = state.students.filter(s=>s.name.trim() && !s.sig).length;
+  if(unsigned && !confirm(`يوجد ${unsigned} طالبة لم توقّع بعد. متابعة الطباعة؟`)) return false;
+  return true;
+}
+
+$("printBtn").onclick=()=>{ if(!validate()) return; build(); setTimeout(()=>window.print(),100); };
+
+$("pdfBtn").onclick=async()=>{
+  if(!validate()) return;
+  build();
+  const fname=`كشف إنهاء المنهج - ${state.grade}${state.section?" "+state.section:""}.pdf`;
+  if(typeof html2pdf==="undefined"){ toast("اختاري «حفظ كـ PDF» من نافذة الطباعة"); setTimeout(()=>window.print(),600); return; }
+  toast("جارٍ تجهيز ملف PDF...");
+  try{
+    await html2pdf().set({
+      margin:0, filename:fname,
+      image:{type:"jpeg",quality:0.97},
+      html2canvas:{scale:2,backgroundColor:"#ffffff"},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+      pagebreak:{mode:["css","legacy"],avoid:["tr",".s-sigs",".ind-sigs"]}
+    }).from($("sheet")).save();
+    toast("تم حفظ الملف ✔");
+  }catch(e){
+    toast("تعذّر الحفظ المباشر، استخدمي الطباعة ← حفظ كـ PDF",true);
+    setTimeout(()=>window.print(),900);
+  }
+};
+
+$("resetBtn").onclick=()=>{
+  if(!confirm("سيتم مسح جميع الأسماء والتواقيع. هل أنتِ متأكدة؟")) return;
+  state={grade:"",section:"",term:"الأول",subjects:[],students:Array.from({length:CONFIG.defaultCount},()=>({name:"",sig:""}))};
+  save(); restoreForm(); renderChips(); renderRows(); window.scrollTo({top:0,behavior:"smooth"});
+  toast("تم مسح الكشف");
+};
+
+/* ============ رسالة ============ */
+let tt;
+function toast(m,err=false){ const t=$("toast"); t.textContent=m; t.classList.toggle("err",err); t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2800); }
+
+function build(){ buildSheet(); }
+/* ============ تشغيل ============ */
+if(CONFIG.logoData) $("topLogo").src = CONFIG.logoData; else $("topLogo").remove();
+load(); restoreForm(); renderChips(); renderRows(); renderAck();
+</script>
+</body>
+</html>
