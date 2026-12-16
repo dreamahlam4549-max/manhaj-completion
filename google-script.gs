@@ -2,14 +2,34 @@
  * كشف إقرار إنهاء المنهج — متوسطة خيبر الجنوب
  * إعداد: أ. أحلام راشد
  *
- * الصقي هذا الكود في Google Apps Script المرتبط بجدول Google Sheets.
+ * الصقي هذا الكود في مشروع جديد على script.google.com
+ * (الجدول يُنشأ تلقائياً في Google Drive).
  * غيّري الرمز السري أدناه إلى رمز تختارينه.
  */
 const TEACHER_PIN = "1234";          // ← غيّري الرمز السري هنا
 const SHEET_NAME  = "الإقرارات";
 
+// ينشئ جدول «إقرارات إنهاء المنهج» في Google Drive تلقائياً أول مرة
+function getSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty("SHEET_ID");
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  let ss;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (!ss) ss = SpreadsheetApp.create("إقرارات إنهاء المنهج - متوسطة خيبر الجنوب");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
+// شغّلي هذه الدالة مرة واحدة (زر ▶ تشغيل) لإنشاء الجدول ومنح الصلاحيات
+function setup() {
+  const ss = getSpreadsheet_();
+  getSheet_();
+  Logger.log("رابط الجدول: " + ss.getUrl());
+}
+
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
