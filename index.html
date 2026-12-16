@@ -744,7 +744,7 @@ $("sendBtn").onclick=async()=>{
     $("studentForm").style.display="none"; $("sentBox").style.display="block";
     window.scrollTo({top:$("studentView").offsetTop-20,behavior:"smooth"});
   }catch(e){
-    toast("تعذّر الإرسال، تأكدي من الإنترنت وحاولي مرة أخرى",true);
+    toast("تعذّر الإرسال: "+String(e.message||e).slice(0,80),true);
   }finally{ btn.disabled=false; btn.textContent="📨 إرسال الإقرار للمعلمة"; }
 };
 $("againBtn").onclick=()=>{
